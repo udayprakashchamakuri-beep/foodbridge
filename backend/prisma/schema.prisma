@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+  items        Item[]
+  requests     Request[]
+  cartItems    CartItem[]
+}
+
+model Item {
+  id             String    @id @default(uuid())
+  providerId     String
+  provider       User      @relation(fields: [providerId], references: [id])
+  name           String
+  description    String?
+  quantity       Float
+  unit           String
+  expirationDate DateTime
+  isPacked       Boolean   @default(false)
+  location       String?
+  availableFrom  DateTime?
+  imageUrl       String?
+  createdAt      DateTime  @default(now())
+  requests       Request[]
+  cartItems      CartItem[]
+}
+
+model Request {
+  id        String   @id @default(uuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id])
+  ngoId     String
+  ngo       User     @relation(fields: [ngoId], references: [id])
+  quantity  Float
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+}
+
+model CartItem {
+  id         String @id @default(uuid())
+  consumerId String
+  consumer   User   @relation(fields: [consumerId], references: [id])
+  itemId     String
+  item       Item   @relation(fields: [itemId], references: [id])
+  quantity   Float
+}
